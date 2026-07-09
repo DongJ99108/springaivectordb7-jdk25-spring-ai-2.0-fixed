@@ -1,0 +1,16 @@
+# OpenAI 임베딩(1536차원) 또는 다른 Gemini 임베딩 차원으로 만들어진 기존 vector_store가 있을 때만
+# 1회 실행하는 초기화 프로필입니다.
+#
+# 실행 예:
+#   ./gradlew bootRun --args='--spring.profiles.active=reset-vector-table'
+#
+# 주의:
+#   이 프로필은 시작 시 vector_store 테이블을 삭제합니다.
+#   1회 실행 후 일반 실행으로 되돌리세요.
+spring:
+  ai:
+    vectorstore:
+      pgvector:
+        remove-existing-vector-store-table: true
+        initialize-schema: true
+        dimensions: ${GEMINI_EMBEDDING_DIMENSIONS:768}

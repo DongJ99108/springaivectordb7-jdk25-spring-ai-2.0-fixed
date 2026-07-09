@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: springaivectordb7
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/edudb
+    username: ${DB_USERNAME:edu}
+    password: ${DB_PASSWORD:1234}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  ai:
+    model:
+      chat: google-genai
+      embedding:
+        text: google-genai
+
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:${GOOGLE_API_KEY:}}
+        chat:
+          # Spring AI 2.0 문서의 기본 계열은 gemini-2.5-flash 입니다.
+          # 교육용/비용 안정성을 위해 환경변수로 쉽게 교체할 수 있게 했습니다.
+          model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
+          temperature: 0.7
+          max-output-tokens: 1000
+        embedding:
+          api-key: ${GEMINI_API_KEY:${GOOGLE_API_KEY:}}
+          text:
+            # 이전 오류 원인: text-embedding-004 가 v1beta embedContent 에서 404 발생 가능
+            # Google 문서 기준 text-only 용도에서 계속 사용 가능한 Gemini 임베딩 모델로 고정
+            model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+            dimensions: ${GEMINI_EMBEDDING_DIMENSIONS:768}
+            task-type: RETRIEVAL_DOCUMENT
+
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: ${GEMINI_EMBEDDING_DIMENSIONS:768}
+        table-name: vector_store
+        schema-name: public
+        initialize-schema: true
+        remove-existing-vector-store-table: false
+        max-document-batch-size: 10000
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.example.springaivectordb7: DEBUG
+    org.springframework.ai: INFO
+    org.springframework.ai.vectorstore: DEBUG
